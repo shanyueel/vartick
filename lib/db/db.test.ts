@@ -28,7 +28,8 @@ describe("IndexedDB Tests", () => {
       longBreakMin: 30,
       cyclesBeforeLongBreak: 6,
       soundEnabled: false,
-      notificationsEnabled: false
+      notificationsEnabled: false,
+      autoStartBreaks: false
     })
 
     const oldSettings = await db.settings.get("singleton")
@@ -48,7 +49,8 @@ describe("IndexedDB Tests", () => {
       longBreakMin: 15,
       cyclesBeforeLongBreak: 4,
       soundEnabled: true,
-      notificationsEnabled: true
+      notificationsEnabled: true,
+      autoStartBreaks: true
     })
 
     const settings = await db.settings.get("singleton")

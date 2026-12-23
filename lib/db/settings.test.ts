@@ -10,7 +10,8 @@ const settings: Omit<Settings, "id"> = {
   longBreakMin: 15,
   cyclesBeforeLongBreak: 4,
   soundEnabled: false,
-  notificationsEnabled: false
+  notificationsEnabled: false,
+  autoStartBreaks: false
 }
 
 const stored: Settings = { id: "singleton", ...settings }
@@ -43,6 +44,13 @@ describe("settings operations", () => {
 
       expect(await loadSettings()).toEqual(stored)
     })
+
+    test("fills fields missing from older stored settings with their defaults", async () => {
+      const { autoStartBreaks: _omitted, ...legacy } = stored
+      await db.settings.put(legacy as Settings)
+
+      expect(await loadSettings()).toEqual({ ...stored, autoStartBreaks: false })
+    })
   })
 
   describe("saveSettings()", () => {
@@ -58,7 +66,7 @@ describe("settings operations", () => {
     })
 
     const numberFields = ["focusMin", "shortBreakMin", "longBreakMin", "cyclesBeforeLongBreak"]
-    const booleanFields = ["soundEnabled", "notificationsEnabled"]
+    const booleanFields = ["soundEnabled", "notificationsEnabled", "autoStartBreaks"]
 
     const invalidNumberCases = [
       { name: "negative", value: -1 },

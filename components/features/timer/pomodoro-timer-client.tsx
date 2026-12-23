@@ -20,7 +20,8 @@ export const PomodoroTimerClient = () => {
         longBreakMin: settings.longBreakMin,
         cyclesBeforeLongBreak: settings.cyclesBeforeLongBreak,
         soundEnabled: settings.soundEnabled,
-        notificationsEnabled: settings.notificationsEnabled
+        notificationsEnabled: settings.notificationsEnabled,
+        autoStartBreaks: settings.autoStartBreaks
       })
     }
 
@@ -37,6 +38,7 @@ export const PomodoroTimerClient = () => {
       cyclesBeforeLongBreak={settings.cyclesBeforeLongBreak}
       soundEnabled={settings.soundEnabled}
       notificationsEnabled={settings.notificationsEnabled}
+      autoStartBreaks={settings.autoStartBreaks}
     />
   )
 }

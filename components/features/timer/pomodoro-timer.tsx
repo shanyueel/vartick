@@ -29,12 +29,19 @@ const WEEKDAY_FORMAT = new Intl.DateTimeFormat("en-US", { weekday: "short" })
 const SESSION_END_ALERTS: Record<string, { chime: ChimeName; title: string; body: string }> = {
   cycle: { chime: "cycleEnd", title: "Cycle complete", body: "All sessions done." },
   focus: { chime: "focusEnd", title: "Focus complete", body: "Time for a break." },
+  focusAutoBreak: { chime: "focusEnd", title: "Focus complete", body: "Your break has started." },
   break: { chime: "breakEnd", title: "Break complete", body: "Back to focus." }
 }
 
-const getSessionEndAlert = (isLastSession: boolean, isFocusSession: boolean) => {
+const getSessionEndAlert = (
+  isLastSession: boolean,
+  isFocusSession: boolean,
+  isBreakAutoStarted: boolean
+) => {
   if (isLastSession) return SESSION_END_ALERTS.cycle
-  if (isFocusSession) return SESSION_END_ALERTS.focus
+  if (isFocusSession) {
+    return isBreakAutoStarted ? SESSION_END_ALERTS.focusAutoBreak : SESSION_END_ALERTS.focus
+  }
 
   return SESSION_END_ALERTS.break
 }
@@ -85,6 +92,7 @@ export const PomodoroTimer = ({
   cyclesBeforeLongBreak,
   soundEnabled,
   notificationsEnabled,
+  autoStartBreaks,
   className
 }: PomodoroTimerProps) => {
   const [sessionsDuration] = useState(() =>
@@ -150,7 +158,8 @@ export const PomodoroTimer = ({
     const latestStatus = timer.getCurrent().status
 
     if (latestStatus === "finished") {
-      const alert = getSessionEndAlert(isLastSession, isFocusSession)
+      const shouldAutoStartBreak = autoStartBreaks && isFocusSession && !isLastSession
+      const alert = getSessionEndAlert(isLastSession, isFocusSession, shouldAutoStartBreak)
 
       if (soundEnabled) {
         playChime(alert.chime)
@@ -168,13 +177,18 @@ export const PomodoroTimer = ({
       )
 
       // A finished session hands over to the next one right away, so the user only has to
-      // press its Start button. The last session stays ended to offer a new cycle instead.
+      // press its Start button, or not even that when breaks start on their own.
+      // The last session stays ended to offer a new cycle instead.
       if (!isLastSession) {
         const nextSessionIdx = currentSessionIdx + 1
 
         timer.reset(sessionsDuration[sessions[nextSessionIdx]])
         setCurrentSessionIdx(nextSessionIdx)
         setHandedOverFrom(isFocusSession ? "focus" : "break")
+
+        if (shouldAutoStartBreak) {
+          timer.start()
+        }
 
         await saveActiveTimer({ sessionIdx: nextSessionIdx, timerState: timer.snapshot() })
       }
@@ -190,6 +204,7 @@ export const PomodoroTimer = ({
     timer,
     soundEnabled,
     notificationsEnabled,
+    autoStartBreaks,
     isLastSession,
     isFocusSession,
     fetchTodayFocusSessions

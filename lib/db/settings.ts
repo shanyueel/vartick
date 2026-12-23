@@ -11,7 +11,8 @@ export const DEFAULT_SETTINGS: Omit<Settings, "id"> = {
   longBreakMin: 15,
   cyclesBeforeLongBreak: 4,
   soundEnabled: true,
-  notificationsEnabled: true
+  notificationsEnabled: true,
+  autoStartBreaks: false
 }
 
 export const getSettingsSchema = (options?: { useFieldNames?: boolean }) => {
@@ -23,13 +24,17 @@ export const getSettingsSchema = (options?: { useFieldNames?: boolean }) => {
     longBreakMin: positiveInteger(field("longBreakMin")),
     cyclesBeforeLongBreak: positiveInteger(field("cyclesBeforeLongBreak")),
     soundEnabled: boolean(field("soundEnabled")),
-    notificationsEnabled: boolean(field("notificationsEnabled"))
+    notificationsEnabled: boolean(field("notificationsEnabled")),
+    autoStartBreaks: boolean(field("autoStartBreaks"))
   })
 }
 
 export const loadSettings = async () => {
   try {
-    return await db.settings.get("singleton")
+    const stored = await db.settings.get("singleton")
+
+    // Lacking fields of stale settings fall back to their defaults.
+    return stored && { ...DEFAULT_SETTINGS, ...stored }
   } catch (error) {
     console.error("Failed to load settings", error)
     return undefined

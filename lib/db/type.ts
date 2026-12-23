@@ -23,4 +23,5 @@ export interface Settings extends SessionSetting {
   id: "singleton"
   soundEnabled: boolean
   notificationsEnabled: boolean
+  autoStartBreaks: boolean
 }

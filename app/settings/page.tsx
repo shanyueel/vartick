@@ -13,10 +13,11 @@ import { toast } from "@/components/ui/toast"
 import { X } from "lucide-react"
 
 type DurationId = "focusMin" | "shortBreakMin" | "longBreakMin" | "cyclesBeforeLongBreak"
+type BehaviorId = "autoStartBreaks"
 type AlertId = "soundEnabled" | "notificationsEnabled"
-type SettingsId = DurationId | AlertId
+type SettingsId = DurationId | AlertId | BehaviorId
 
-type FormValues = Record<DurationId, string> & Record<AlertId, boolean>
+type FormValues = Record<DurationId, string> & Record<AlertId | BehaviorId, boolean>
 
 const NOTIFICATION_SUBTITLE: Record<NotificationState, string> = {
   unsupported: "This browser cannot show notifications",
@@ -73,7 +74,8 @@ export default function SettingsPage() {
         longBreakMin: String(settings.longBreakMin),
         cyclesBeforeLongBreak: String(settings.cyclesBeforeLongBreak),
         soundEnabled: settings.soundEnabled,
-        notificationsEnabled: settings.notificationsEnabled
+        notificationsEnabled: settings.notificationsEnabled,
+        autoStartBreaks: settings.autoStartBreaks
       }
 
       setForm(values)
@@ -108,7 +110,8 @@ export default function SettingsPage() {
       longBreakMin: Number(newForm.longBreakMin),
       cyclesBeforeLongBreak: Number(newForm.cyclesBeforeLongBreak),
       soundEnabled: newForm.soundEnabled,
-      notificationsEnabled: newForm.notificationsEnabled
+      notificationsEnabled: newForm.notificationsEnabled,
+      autoStartBreaks: newForm.autoStartBreaks
     })
 
     if (!result.success) {
@@ -189,6 +192,22 @@ export default function SettingsPage() {
                 </div>
               </SettingRow>
             ))}
+          </FieldSet>
+          <FieldSet className="gap-4">
+            <FieldLegend variant="label" className="mb-4 uppercase text-muted-foreground">
+              Behavior
+            </FieldLegend>
+            <SettingRow
+              id="autoStartBreaks"
+              label="Auto-start breaks"
+              subtitle="Start the break as soon as a focus session ends"
+            >
+              <Switch
+                id="autoStartBreaks"
+                checked={form.autoStartBreaks}
+                onCheckedChange={(checked) => handleValueUpdate("autoStartBreaks", checked)}
+              />
+            </SettingRow>
           </FieldSet>
           <FieldSet className="gap-4">
             <FieldLegend variant="label" className="mb-4 uppercase text-muted-foreground">

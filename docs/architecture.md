@@ -114,6 +114,7 @@ export interface Settings {
   cyclesBeforeLongBreak: number
   soundEnabled: boolean
   notificationsEnabled: boolean
+  autoStartBreaks: boolean // default false
   llmProvider?: "openai" | "anthropic" | "google" | "xai"
   llmApiKey?: string
   shareTaskTitlesWithLLM: boolean // default false
