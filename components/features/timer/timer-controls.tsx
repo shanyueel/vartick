@@ -157,12 +157,6 @@ export const TimerControls = ({
         </Button>
       )}
 
-      {!isCycleEnded && (status === "finished" || status === "ended") && (
-        <Button size="xl" variant="secondary" onClick={handleNext}>
-          Next
-        </Button>
-      )}
-
       {isCycleEnded && (
         <Button size="xl" variant="secondary" onClick={handleReset}>
           Start a new Cycle

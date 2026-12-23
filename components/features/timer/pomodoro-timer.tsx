@@ -39,9 +39,25 @@ const getSessionEndAlert = (isLastSession: boolean, isFocusSession: boolean) => 
   return SESSION_END_ALERTS.break
 }
 
-const getSubtitle = (status: TimerStatus, isFocusSession: boolean, isLastSession: boolean) => {
+// Which kind of session just finished on its own, so the next one can say so while it waits.
+type HandedOverFrom = "focus" | "break" | null
+
+const getSubtitle = (
+  status: TimerStatus,
+  isFocusSession: boolean,
+  isLastSession: boolean,
+  handedOverFrom: HandedOverFrom
+) => {
   switch (status) {
     case "pending":
+      if (handedOverFrom === "focus") {
+        return { text: "Focus Complete!", style: "text-focus" }
+      }
+
+      if (handedOverFrom === "break") {
+        return { text: "Break Complete!", style: "text-break" }
+      }
+
       return { text: "Ready", style: "text-muted-foreground" }
     case "running":
       return isFocusSession
@@ -84,6 +100,10 @@ export const PomodoroTimer = ({
     resuming, and tabs do not share or adopt each other's state.
    */
   const [currentSessionIdx, setCurrentSessionIdx] = useState(0)
+
+  // Set when a session finishes and hands over to the next; cleared when the user moves on
+  // by skipping, ending early, or restarting, since those were not a natural finish.
+  const [handedOverFrom, setHandedOverFrom] = useState<HandedOverFrom>(null)
 
   const [completedFocusToday, setCompletedFocusToday] = useState<Session[]>([])
 
@@ -147,12 +167,25 @@ export const PomodoroTimer = ({
         { type: sessions[currentSessionIdx], ...record }
       )
 
+      // A finished session hands over to the next one right away, so the user only has to
+      // press its Start button. The last session stays ended to offer a new cycle instead.
+      if (!isLastSession) {
+        const nextSessionIdx = currentSessionIdx + 1
+
+        timer.reset(sessionsDuration[sessions[nextSessionIdx]])
+        setCurrentSessionIdx(nextSessionIdx)
+        setHandedOverFrom(isFocusSession ? "focus" : "break")
+
+        await saveActiveTimer({ sessionIdx: nextSessionIdx, timerState: timer.snapshot() })
+      }
+
       await fetchTodayFocusSessions()
     }
 
     setTimerView(timer.getCurrent())
   }, [
     sessions,
+    sessionsDuration,
     currentSessionIdx,
     timer,
     soundEnabled,
@@ -185,6 +218,7 @@ export const PomodoroTimer = ({
     const session = sessions[sessionIdx]
 
     setCurrentSessionIdx(sessionIdx)
+    setHandedOverFrom(null)
     timer.reset(sessionsDuration[session])
 
     await saveActiveTimer({
@@ -206,7 +240,7 @@ export const PomodoroTimer = ({
   }
 
   /* Subtitle */
-  const subtitle = getSubtitle(status, isFocusSession, isLastSession)
+  const subtitle = getSubtitle(status, isFocusSession, isLastSession, handedOverFrom)
 
   // Only a running timer changes on its own, so the poll starts and stops with the
   // status: React tears the interval down on pause, finish, end, and unmount.
