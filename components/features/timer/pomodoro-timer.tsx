@@ -155,9 +155,11 @@ export const PomodoroTimer = ({
 
   /* Operations for Timer and Session Management */
   const updateTimerView = useCallback(async () => {
-    const latestStatus = timer.getCurrent().status
+    // Read once: a session that ends between two reads would be shown as finished without
+    // being concluded, and the poll stops there.
+    let latestView = timer.getCurrent()
 
-    if (latestStatus === "finished") {
+    if (latestView.status === "finished") {
       const shouldAutoStartBreak = autoStartBreaks && isFocusSession && !isLastSession
       const alert = getSessionEndAlert(isLastSession, isFocusSession, shouldAutoStartBreak)
 
@@ -194,9 +196,11 @@ export const PomodoroTimer = ({
       }
 
       await fetchTodayFocusSessions()
+
+      latestView = timer.getCurrent()
     }
 
-    setTimerView(timer.getCurrent())
+    setTimerView(latestView)
   }, [
     sessions,
     sessionsDuration,
