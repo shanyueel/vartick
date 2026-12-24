@@ -23,7 +23,7 @@ Each phase is a **gate**. Do not begin the next phase until the current phase's 
 - Three session types: focus (25m), short break (5m), long break (15m); long break after every 4 focus sessions
 - Durations configurable in settings
 - Every session persisted to IndexedDB on completion _and_ on abandonment
-- Timer survives tab backgrounding (timestamp-based, not tick-counting — see ADR-3). Reloading or closing the tab starts a new cycle: Phase 1 is a timer only, so an unfinished session is not resumed
+- Timer survives tab backgrounding (timestamp-based, not tick-counting — see ADR-3). Reloading or closing the tab starts a new cycle: Phase 1 is a timer only, so an unfinished session is not resumed. Leaving the timer for another page in the app does the same, so it asks first and records a started session as `abandoned`
 - Browser notification + sound on session end
 - Settings screen (durations, sound on/off, notifications permission)
 - PWA manifest, service worker, installable

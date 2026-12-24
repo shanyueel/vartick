@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { GuardedLink } from "@/components/features/navigation"
 import { cn } from "@/lib/utils/style"
 import { usePathname } from "next/navigation"
 
@@ -17,7 +17,7 @@ export const NavItem = ({
   const isActive = href === pathname
 
   return (
-    <Link
+    <GuardedLink
       href={href}
       className={cn(
         "flex-1 text-center p-4 hover:bg-primary/20 hover:text-primary md:flex-initial md:text-start md:py-2 md:px-4 md:rounded-md",
@@ -26,6 +26,6 @@ export const NavItem = ({
       )}
     >
       {text}
-    </Link>
+    </GuardedLink>
   )
 }

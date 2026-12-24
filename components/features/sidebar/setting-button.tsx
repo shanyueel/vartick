@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { GuardedLink } from "@/components/features/navigation"
 import { Button } from "@/components/ui/button"
 import { Settings } from "lucide-react"
 import { usePathname } from "next/navigation"
@@ -14,10 +14,10 @@ export const SettingsButton = () => {
   }
 
   return (
-    <Link href="/settings" className="fixed top-4 right-4 z-raised md:hidden">
+    <GuardedLink href="/settings" className="fixed top-4 right-4 z-raised md:hidden">
       <Button variant="outline" size="icon-lg">
         <Settings className="size-6" />
       </Button>
-    </Link>
+    </GuardedLink>
   )
 }
